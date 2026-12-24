@@ -241,11 +241,9 @@ if(burger && navlinks){
       <div class="seasonal-inner">
         <div class="seasonal-copy">
           <span class="seasonal-eyebrow">From all of us at Ternah</span>
-          <p class="seasonal-title">Merry Christmas</p>
-          <p class="seasonal-note">Thank you for building with us. Wishing you a joyful season.</p>
+          <p class="seasonal-title">Season’s greetings</p>
+          <p class="seasonal-note">Thank you for building with us.</p>
         </div>
-        <span class="seasonal-date">24 — 31 December</span>
-        <img class="seasonal-tree" src="assets/img/art/holiday-tree.svg" alt="" width="132" height="150">
       </div>`;
   } else {
     banner.innerHTML = `
@@ -256,11 +254,32 @@ if(burger && navlinks){
           <p class="seasonal-title">Happy New Year ${year}</p>
           <p class="seasonal-note">Here’s to bright ideas, bold beginnings and building what’s next.</p>
         </div>
-        <span class="seasonal-date">1 — 21 January</span>
         <span class="seasonal-newyear-mark" aria-hidden="true"><i></i><i></i><i></i></span>
       </div>`;
   }
   header.insertAdjacentElement('beforebegin', banner);
+
+  if(season === 'christmas' && document.body.dataset.page === 'index'){
+    const hero = document.querySelector('.hero');
+    const heroTop = hero && hero.querySelector('.hero-top');
+    if(hero && heroTop){
+      const treeUrl = 'assets/img/art/christmas-tree.png';
+      const probe = new Image();
+      probe.onload = () => {
+        const scene = document.createElement('section');
+        scene.className = 'seasonal-hero-stage';
+        scene.setAttribute('aria-label', 'Merry Christmas from Ternah');
+        scene.innerHTML = `
+          <div class="seasonal-hero-copy">
+            <h2>Merry Christmas</h2>
+            <p>To our clients, partners and friends: thank you for building with us.</p>
+          </div>
+          <img class="seasonal-hero-tree" src="${treeUrl}" alt="Christmas tree with a glowing gold star, warm lights and ornaments" width="974" height="668">`;
+        hero.insertBefore(scene, heroTop);
+      };
+      probe.src = treeUrl;
+    }
+  }
 
   if(season !== 'new-year' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const canvas = banner.querySelector('.seasonal-fireworks');

@@ -881,9 +881,12 @@ header:not(.scrolled),body[data-page=index] header:not(.scrolled){background:#16
 .seasonal-eyebrow{display:block;color:#D5E2FF;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase}
 .seasonal-title{margin-top:1px;color:#fff;font-size:34px;font-weight:600;letter-spacing:-.035em;line-height:1.12}
 .seasonal-note{margin-top:5px;color:rgba(255,255,255,.84);font-size:15px;line-height:1.4}
-.seasonal-date{margin-left:auto;align-self:center;padding:8px 14px;border:1px solid rgba(255,255,255,.22);border-radius:999px;color:#E5EDFF;font-size:12px;font-weight:500;white-space:nowrap;background:rgba(255,255,255,.06)}
-.seasonal-tree{width:100px;height:108px;object-fit:contain;align-self:flex-end;margin-left:8px;flex:none;filter:drop-shadow(0 8px 18px rgba(255,193,77,.18));animation:holiday-tree-glow 4s ease-in-out infinite}
-@keyframes holiday-tree-glow{0%,100%{transform:translateY(2px);filter:drop-shadow(0 7px 14px rgba(255,193,77,.16))}50%{transform:translateY(-2px);filter:drop-shadow(0 8px 20px rgba(255,211,119,.32))}}
+.seasonal-hero-stage{position:relative;left:50%;transform:translateX(-50%);width:100vw;height:clamp(420px,48vw,580px);margin:0 0 64px;overflow:hidden;background:#142f72;isolation:isolate}
+.seasonal-hero-stage::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% 70%,rgba(48,90,168,.32),transparent 55%),linear-gradient(110deg,#132e6d,#163879 52%,#11295f)}
+.seasonal-hero-copy{position:absolute;z-index:2;top:26px;left:20px;right:20px;text-align:center;color:#fff}
+.seasonal-hero-copy h2{color:#fff;font-size:clamp(34px,5vw,58px);font-weight:600;letter-spacing:-.035em;line-height:1.05;text-shadow:0 3px 20px rgba(7,22,56,.3)}
+.seasonal-hero-copy p{margin:8px auto 0;color:rgba(255,255,255,.87);font-size:clamp(14px,1.6vw,18px);line-height:1.4;text-shadow:0 2px 12px rgba(7,22,56,.35)}
+.seasonal-hero-tree{position:absolute;top:106px;left:50%;transform:translateX(-50%);width:100%;height:calc(100% - 106px);object-fit:contain;object-position:center bottom}
 .season-new-year{background:#102b61}
 .season-new-year::before{background:
   radial-gradient(ellipse at 20% 80%,rgba(44,112,211,.22),transparent 32%),
@@ -900,21 +903,23 @@ header:not(.scrolled),body[data-page=index] header:not(.scrolled){background:#16
   .seasonal-banner{min-height:124px}
   .seasonal-title{font-size:29px}
   .seasonal-note{max-width:440px;font-size:14px}
-  .seasonal-tree{width:88px;height:100px}
-  .seasonal-date{font-size:11px;padding:7px 11px}
+  .seasonal-hero-stage{height:clamp(400px,62vw,540px)}
+  .seasonal-hero-tree{top:98px;height:calc(100% - 98px)}
   .seasonal-newyear-mark{right:72px;opacity:.45}
 }
 @media (max-width:600px){
-  .seasonal-inner{min-height:112px;padding:8px 20px;gap:8px}
+  .seasonal-inner{min-height:104px;padding:8px 20px;gap:8px}
   .seasonal-banner{min-height:112px}
   .seasonal-eyebrow{font-size:10px;letter-spacing:.1em}
   .seasonal-title{font-size:25px}
   .seasonal-note{max-width:calc(100vw - 136px);font-size:12px}
-  .seasonal-date{display:none}
-  .seasonal-tree{width:72px;height:92px;margin-left:auto}
+  .seasonal-hero-stage{height:410px;margin-bottom:44px}
+  .seasonal-hero-copy{top:22px}
+  .seasonal-hero-copy h2{font-size:34px}
+  .seasonal-hero-copy p{max-width:300px;font-size:13px}
+  .seasonal-hero-tree{top:88px;height:calc(100% - 88px)}
   .seasonal-newyear-mark{right:10px;top:0;width:106px;height:108px;opacity:.34}
   .seasonal-newyear-mark i:nth-child(1){left:0;top:16px;width:43px}
   .seasonal-newyear-mark i:nth-child(2){right:3px;top:8px;width:38px}
   .seasonal-newyear-mark i:nth-child(3){right:0;bottom:8px;width:28px}
 }
-@media (prefers-reduced-motion:reduce){.seasonal-tree{animation:none}}
