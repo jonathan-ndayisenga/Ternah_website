@@ -212,3 +212,144 @@ if(burger && navlinks){
   root.addEventListener('focusout', e => { if(!root.contains(e.relatedTarget)){ paused = false; schedule(); } });
   schedule();
 })();
+
+/* ---- annual Christmas and New Year welcome ---- */
+(function(){
+  const header = document.getElementById('hdr');
+  if(!header) return;
+
+  const dateParts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Africa/Kampala', year: 'numeric', month: 'numeric', day: 'numeric'
+  }).formatToParts(new Date()).reduce((parts, part) => {
+    if(part.type !== 'literal') parts[part.type] = Number(part.value);
+    return parts;
+  }, {});
+
+  const month = dateParts.month;
+  const day = dateParts.day;
+  const year = dateParts.year;
+  const season = month === 12 && day >= 24 ? 'christmas'
+    : month === 1 && day <= 21 ? 'new-year' : '';
+  if(!season) return;
+
+  const banner = document.createElement('aside');
+  banner.className = `seasonal-banner season-${season}`;
+  banner.setAttribute('aria-label', season === 'christmas' ? 'Christmas greeting from Ternah' : 'New Year greeting from Ternah');
+
+  if(season === 'christmas'){
+    banner.innerHTML = `
+      <div class="seasonal-inner">
+        <div class="seasonal-copy">
+          <span class="seasonal-eyebrow">From all of us at Ternah</span>
+          <p class="seasonal-title">Merry Christmas</p>
+          <p class="seasonal-note">Thank you for building with us. Wishing you a joyful season.</p>
+        </div>
+        <span class="seasonal-date">24 — 31 December</span>
+        <img class="seasonal-tree" src="assets/img/art/holiday-tree.svg" alt="" width="132" height="150">
+      </div>`;
+  } else {
+    banner.innerHTML = `
+      <canvas class="seasonal-fireworks" aria-hidden="true"></canvas>
+      <div class="seasonal-inner">
+        <div class="seasonal-copy">
+          <span class="seasonal-eyebrow">A new year, built together</span>
+          <p class="seasonal-title">Happy New Year ${year}</p>
+          <p class="seasonal-note">Here’s to bright ideas, bold beginnings and building what’s next.</p>
+        </div>
+        <span class="seasonal-date">1 — 21 January</span>
+        <span class="seasonal-newyear-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      </div>`;
+  }
+  header.insertAdjacentElement('beforebegin', banner);
+
+  if(season !== 'new-year' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const canvas = banner.querySelector('.seasonal-fireworks');
+  const ctx = canvas.getContext('2d');
+  if(!ctx) return;
+
+  let width = 0;
+  let height = 0;
+  let frame = 0;
+  let nextLaunch = 0;
+  let rockets = [];
+  let sparks = [];
+  const colors = ['#FFD166', '#93C5FD', '#FFFFFF', '#FDBA74'];
+  const random = (min, max) => min + Math.random() * (max - min);
+
+  function resize(){
+    const bounds = banner.getBoundingClientRect();
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+    width = bounds.width;
+    height = bounds.height;
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+
+  function launch(){
+    const x = random(width * .15, width * .86);
+    rockets.push({x, y:height + 3, target:random(height * .2, height * .58), speed:random(2.1, 3.1), color:colors[Math.floor(Math.random() * colors.length)]});
+  }
+
+  function burst(x, y, color){
+    const count = Math.round(random(24, 34));
+    for(let i = 0; i < count; i++){
+      const angle = Math.random() * Math.PI * 2;
+      const speed = random(1.1, 3.7);
+      sparks.push({x, y, vx:Math.cos(angle) * speed, vy:Math.sin(angle) * speed, life:random(36, 64), age:0, radius:random(1, 2), color});
+    }
+  }
+
+  function animate(now){
+    ctx.clearRect(0, 0, width, height);
+    if(now >= nextLaunch && width && height){
+      launch();
+      nextLaunch = now + random(760, 1320);
+    }
+
+    rockets = rockets.filter(rocket => {
+      rocket.y -= rocket.speed;
+      ctx.beginPath();
+      ctx.fillStyle = rocket.color;
+      ctx.shadowColor = rocket.color;
+      ctx.shadowBlur = 8;
+      ctx.arc(rocket.x, rocket.y, 1.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      if(rocket.y <= rocket.target){
+        burst(rocket.x, rocket.y, rocket.color);
+        return false;
+      }
+      return true;
+    });
+
+    sparks = sparks.filter(spark => {
+      spark.age++;
+      spark.x += spark.vx;
+      spark.y += spark.vy;
+      spark.vx *= .985;
+      spark.vy = spark.vy * .985 + .018;
+      const alpha = Math.max(0, 1 - spark.age / spark.life);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = spark.color;
+      ctx.beginPath();
+      ctx.arc(spark.x, spark.y, spark.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      return spark.age < spark.life;
+    });
+    frame = requestAnimationFrame(animate);
+  }
+
+  resize();
+  window.addEventListener('resize', resize, {passive:true});
+  frame = requestAnimationFrame(animate);
+  document.addEventListener('visibilitychange', () => {
+    if(document.hidden){
+      cancelAnimationFrame(frame);
+      frame = 0;
+    } else if(!frame){
+      frame = requestAnimationFrame(animate);
+    }
+  });
+})();
