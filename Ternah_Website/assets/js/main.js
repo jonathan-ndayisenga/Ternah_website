@@ -213,10 +213,12 @@ if(burger && navlinks){
   schedule();
 })();
 
-/* ---- annual Christmas and New Year welcome ---- */
+/* ---- annual navbar greetings and New Year fireworks ---- */
 (function(){
   const header = document.getElementById('hdr');
-  if(!header) return;
+  const nav = header && header.querySelector('.nav');
+  const cta = nav && nav.querySelector(':scope > .btn-primary');
+  if(!nav || !cta) return;
 
   const dateParts = new Intl.DateTimeFormat('en-GB', {
     timeZone: 'Africa/Kampala', year: 'numeric', month: 'numeric', day: 'numeric'
@@ -232,57 +234,38 @@ if(burger && navlinks){
     : month === 1 && day <= 21 ? 'new-year' : '';
   if(!season) return;
 
-  const banner = document.createElement('aside');
-  banner.className = `seasonal-banner season-${season}`;
-  banner.setAttribute('aria-label', season === 'christmas' ? 'Christmas greeting from Ternah' : 'New Year greeting from Ternah');
+  const greetingText = season === 'christmas' ? 'Merry Christmas' : `Happy New Year ${year}`;
+  const actions = document.createElement('div');
+  actions.className = `seasonal-nav-actions season-${season}`;
+  const greeting = document.createElement('span');
+  greeting.className = 'seasonal-nav-greeting';
+  greeting.textContent = greetingText;
+  nav.insertBefore(actions, cta);
+  actions.append(greeting, cta);
+
+  const navlinks = nav.querySelector('#navlinks');
+  const mobileCta = navlinks && navlinks.querySelector('.nav-cta-m');
+  if(mobileCta){
+    const mobileGreeting = document.createElement('span');
+    mobileGreeting.className = 'seasonal-mobile-greeting';
+    mobileGreeting.textContent = greetingText;
+    navlinks.insertBefore(mobileGreeting, mobileCta);
+  }
 
   if(season === 'christmas'){
-    banner.innerHTML = `
-      <div class="seasonal-inner">
-        <div class="seasonal-copy">
-          <span class="seasonal-eyebrow">From all of us at Ternah</span>
-          <p class="seasonal-title">Season’s greetings</p>
-          <p class="seasonal-note">Thank you for building with us.</p>
-        </div>
-      </div>`;
-  } else {
-    banner.innerHTML = `
-      <canvas class="seasonal-fireworks" aria-hidden="true"></canvas>
-      <div class="seasonal-inner">
-        <div class="seasonal-copy">
-          <span class="seasonal-eyebrow">A new year, built together</span>
-          <p class="seasonal-title">Happy New Year ${year}</p>
-          <p class="seasonal-note">Here’s to bright ideas, bold beginnings and building what’s next.</p>
-        </div>
-        <span class="seasonal-newyear-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-      </div>`;
-  }
-  header.insertAdjacentElement('beforebegin', banner);
-
-  if(season === 'christmas' && document.body.dataset.page === 'index'){
-    const hero = document.querySelector('.hero');
-    const heroTop = hero && hero.querySelector('.hero-top');
-    if(hero && heroTop){
-      const treeUrl = 'assets/img/art/christmas-tree.png';
-      const probe = new Image();
-      probe.onload = () => {
-        const scene = document.createElement('section');
-        scene.className = 'seasonal-hero-stage';
-        scene.setAttribute('aria-label', 'Merry Christmas from Ternah');
-        scene.innerHTML = `
-          <div class="seasonal-hero-copy">
-            <h2>Merry Christmas</h2>
-            <p>To our clients, partners and friends: thank you for building with us.</p>
-          </div>
-          <img class="seasonal-hero-tree" src="${treeUrl}" alt="Christmas tree with a glowing gold star, warm lights and ornaments" width="974" height="668">`;
-        hero.insertBefore(scene, heroTop);
-      };
-      probe.src = treeUrl;
-    }
+    const tree = new Image();
+    tree.className = 'seasonal-nav-tree';
+    tree.alt = 'Christmas tree with a gold star and warm lights';
+    tree.decoding = 'async';
+    tree.onload = () => nav.insertBefore(tree, actions.nextSibling);
+    tree.src = 'assets/img/art/christmas-tree.png';
   }
 
   if(season !== 'new-year' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const canvas = banner.querySelector('.seasonal-fireworks');
+  const canvas = document.createElement('canvas');
+  canvas.className = 'seasonal-nav-fireworks';
+  canvas.setAttribute('aria-hidden', 'true');
+  nav.prepend(canvas);
   const ctx = canvas.getContext('2d');
   if(!ctx) return;
 
@@ -296,7 +279,7 @@ if(burger && navlinks){
   const random = (min, max) => min + Math.random() * (max - min);
 
   function resize(){
-    const bounds = banner.getBoundingClientRect();
+    const bounds = canvas.getBoundingClientRect();
     const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
     width = bounds.width;
     height = bounds.height;
@@ -306,16 +289,16 @@ if(burger && navlinks){
   }
 
   function launch(){
-    const x = random(width * .15, width * .86);
-    rockets.push({x, y:height + 3, target:random(height * .2, height * .58), speed:random(2.1, 3.1), color:colors[Math.floor(Math.random() * colors.length)]});
+    const x = random(width * .1, width * .9);
+    rockets.push({x, y:height * .62, target:random(height * .08, height * .35), speed:random(1.2, 2), color:colors[Math.floor(Math.random() * colors.length)]});
   }
 
   function burst(x, y, color){
-    const count = Math.round(random(24, 34));
+    const count = Math.round(random(16, 24));
     for(let i = 0; i < count; i++){
       const angle = Math.random() * Math.PI * 2;
-      const speed = random(1.1, 3.7);
-      sparks.push({x, y, vx:Math.cos(angle) * speed, vy:Math.sin(angle) * speed, life:random(36, 64), age:0, radius:random(1, 2), color});
+      const speed = random(.7, 2.2);
+      sparks.push({x, y, vx:Math.cos(angle) * speed, vy:Math.sin(angle) * speed, life:random(26, 42), age:0, radius:random(.8, 1.6), color});
     }
   }
 
@@ -323,7 +306,7 @@ if(burger && navlinks){
     ctx.clearRect(0, 0, width, height);
     if(now >= nextLaunch && width && height){
       launch();
-      nextLaunch = now + random(760, 1320);
+      nextLaunch = now + random(880, 1500);
     }
 
     rockets = rockets.filter(rocket => {
@@ -331,8 +314,8 @@ if(burger && navlinks){
       ctx.beginPath();
       ctx.fillStyle = rocket.color;
       ctx.shadowColor = rocket.color;
-      ctx.shadowBlur = 8;
-      ctx.arc(rocket.x, rocket.y, 1.7, 0, Math.PI * 2);
+      ctx.shadowBlur = 6;
+      ctx.arc(rocket.x, rocket.y, 1.3, 0, Math.PI * 2);
       ctx.fill();
       ctx.shadowBlur = 0;
       if(rocket.y <= rocket.target){
@@ -347,9 +330,8 @@ if(burger && navlinks){
       spark.x += spark.vx;
       spark.y += spark.vy;
       spark.vx *= .985;
-      spark.vy = spark.vy * .985 + .018;
-      const alpha = Math.max(0, 1 - spark.age / spark.life);
-      ctx.globalAlpha = alpha;
+      spark.vy = spark.vy * .985 + .012;
+      ctx.globalAlpha = Math.max(0, 1 - spark.age / spark.life);
       ctx.fillStyle = spark.color;
       ctx.beginPath();
       ctx.arc(spark.x, spark.y, spark.radius, 0, Math.PI * 2);
